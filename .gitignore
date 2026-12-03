@@ -1,0 +1,47 @@
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Compiled applications
+*.app/
+/NepaliPatro
+/CalendarTests
+/GenerateIcon
+
+# Build and distribution files
+/build/
+/dist/
+*.dmg
+*.o
+*.swiftmodule
+*.swiftdoc
+*.swiftsourceinfo
+
+# Temporary icon resources
+Resources/AppIcon.iconset/
+
+# Development backups
+/Backups/
+*.backup
+*.login-backup
+*_backup.sh
+create_dmg_basic.sh
+
+# Local reference materials
+/References/
+
+# Temporary files
+*.log
+*.tmp
+__pycache__/
+
+# IDE configuration
+.vscode/
+.idea/
+
+# Credentials
+.env
+.env.*
+*.pem
+*.key
