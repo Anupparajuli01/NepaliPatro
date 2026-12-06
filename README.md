@@ -6,6 +6,10 @@ Nepali Bikram Sambat (BS) calendar and Nepal Standard Time.
 Designed for Nepalis living in Nepal and abroad who want
 to stay connected with the Nepali calendar.
 
+<img width="635" height="29" alt="image" src="https://github.com/user-attachments/assets/5f612882-3f75-42e4-b816-bca049e86c8c" />
+<img width="263" height="409" alt="image" src="https://github.com/user-attachments/assets/8ea4540b-0913-4448-b871-0a2e995bcafd" />
+
+
 ## Features
 
 - Native macOS menu bar integration
