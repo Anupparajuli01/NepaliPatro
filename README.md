@@ -1,5 +1,7 @@
 # NepaliPatro | नेपाली पात्रो
 
+[![Build, Test, & Release](https://github.com/TheBagarius/NepaliPatro/actions/workflows/swift.yml/badge.svg)](https://github.com/TheBagarius/NepaliPatro/actions/workflows/swift.yml)
+
 A lightweight, native macOS menu bar application for the
 Nepali Bikram Sambat (BS) calendar and Nepal Standard Time.
 
