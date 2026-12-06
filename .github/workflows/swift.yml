@@ -93,13 +93,14 @@ jobs:
 
       - name: Create checksums
         run: |
-          cd dist
-          shasum -a 256 * > checksums.txt
+          ditto -c -k --sequesterRsrc --keepParent NepaliPatro.app NepaliPatro-macos.zip
+          shasum -a 256 NepaliPatro-macos.zip > checksums.txt
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "${{ github.ref_name }}" \
-            dist/* \
+            NepaliPatro-macos.zip \
+            checksums.txt \
             --generate-notes
