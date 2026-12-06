@@ -119,10 +119,6 @@ echo "Stopping previous application..."
 
 pkill -x NepaliPatro 2>/dev/null || true
 
-echo "Launching packaged application..."
-
-open "$APP"
-
 echo ""
 echo "Packaging successful."
 echo "Application: $(pwd)/$APP"
