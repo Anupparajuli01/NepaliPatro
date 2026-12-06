@@ -1,23 +1,105 @@
-# This workflow will build a Swift project
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-swift
 
-name: Swift
+name: Swift CI & Release
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
+    tags: ["v*"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
+
+# Cancel obsolete runs on the same branch/PR.
+concurrency:
+  group: swift-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
 
 jobs:
   build:
-
+    name: Build
     runs-on: macos-latest
 
     steps:
-    - uses: swift-actions/setup-swift@v3
-    - uses: actions/checkout@v4
-    - name: Build
-      run: ./package.sh
-    - name: Run tests
-      run: ./test.sh
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Swift
+        uses: swift-actions/setup-swift@v3
+
+      # Cache Swift Package Manager dependencies and build data.
+      - name: Cache SwiftPM
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: spm-${{ runner.os }}-${{ hashFiles('Package.resolved', '**/Package.resolved', 'Package.swift', '**/Package.swift') }}
+          restore-keys: |
+            spm-${{ runner.os }}-
+
+      - name: Build
+        run: ./package.sh
+
+      # Share the exact same build with downstream jobs.
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NepaliPatro-macos
+          path: NepaliPatro.app/
+          if-no-files-found: error
+          retention-days: 1
+
+  test:
+    name: Test
+    runs-on: macos-latest
+    needs: build
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Swift
+        uses: swift-actions/setup-swift@v3
+
+      - name: Cache SwiftPM
+        uses: actions/cache@v4
+        with:
+          path: .build
+          key: spm-${{ runner.os }}-${{ hashFiles('Package.resolved', '**/Package.resolved', 'Package.swift', '**/Package.swift') }}
+          restore-keys: |
+            spm-${{ runner.os }}-
+
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: NepaliPatro-macos
+          path: NepaliPatro.app/
+
+      - name: Run tests
+        run: ./test.sh
+
+  release:
+    name: Release
+    runs-on: macos-latest
+    needs: test
+    if: startsWith(github.ref, 'refs/tags/v')
+
+    steps:
+      - name: Download build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: NepaliPatro-macos
+          path: NepaliPatro.app/
+
+      - name: Create checksums
+        run: |
+          cd dist
+          shasum -a 256 * > checksums.txt
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            dist/* \
+            --generate-notes
